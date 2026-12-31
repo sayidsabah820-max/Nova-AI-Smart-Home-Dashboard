@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Home Dashboard</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: radial-gradient(ellipse at top, #172d49 0%, #0b1220 55%, #070d18 100%);
+            color: #eaf7ff;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        .container { max-width: 1100px; margin: auto; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #67e8f9;
+            font-size: 28px;
+            text-shadow: 0 0 15px rgba(34, 211, 238, 0.55);
+            letter-spacing: 2px;
+        }
+
+        .header p { color: #aabbd0; margin-top: 7px; }
+
+        .system-status {
+            background: #153b32;
+            color: #63e6a5;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid rgba(99, 230, 165, 0.4);
+            box-shadow: 0 0 15px rgba(99, 230, 165, 0.12);
+        }
+
+        .panel {
+            background: rgba(16, 30, 50, 0.88);
+            border: 1px solid rgba(76, 201, 240, 0.22);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(12px);
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 18px;
+            color: #8be9ff;
+            letter-spacing: 0.5px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .overview-card, .device-card {
+            background: linear-gradient(145deg, #1b304b, #14243a);
+            border: 1px solid rgba(103, 232, 249, 0.16);
+            border-radius: 12px;
+        }
+
+        .overview-card { padding: 18px; }
+        .overview-card p { color: #aabbd0; font-size: 14px; }
+        .overview-card h2 {
+            font-size: 30px;
+            margin-top: 10px;
+            color: #62d9ff;
+            text-shadow: 0 0 12px rgba(98, 217, 255, 0.35);
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .device-card {
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            transition: 0.3s ease;
+        }
+
+        .device-card:hover {
+            border-color: #67e8f9;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .device-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.35));
+        }
+
+        .device-card h3 { font-size: 17px; margin-bottom: 12px; }
+
+        .device-status {
+            font-size: 19px;
+            font-weight: bold;
+            color: #ffbf69;
+            margin-bottom: 16px;
+        }
+
+        .device-status.on {
+            color: #63e6a5;
+            text-shadow: 0 0 10px rgba(99, 230, 165, 0.45);
+        }
+
+        .button-group, .voice-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover { opacity: 0.85; transform: scale(1.03); }
+        button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+        .on-button {
+            background: linear-gradient(135deg, #0da978, #20c997);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(32, 201, 151, 0.15);
+        }
+
+        .off-button {
+            background: linear-gradient(135deg, #43536b, #596d86);
+            color: #fff;
+        }
+
+        .danger-button {
+            background: linear-gradient(135deg, #bd3f55, #e05b68);
+            color: #fff;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .log-list { list-style: none; max-height: 230px; overflow-y: auto; }
+        .log-list li {
+            background: #26384f;
+            border-radius: 7px;
+            padding: 12px;
+            margin-bottom: 8px;
+            color: #d4e2f1;
+            font-size: 14px;
+        }
+
+        .empty-log { color: #aabbd0; padding: 12px; }
+
+        .voice-description { color: #aabbd0; margin-bottom: 18px; font-size: 14px; }
+        .voice-controls { gap: 12px; margin-bottom: 18px; }
+
+        #voiceLanguage {
+            background: #26384f;
+            color: #fff;
+            border: 1px solid #3a4d65;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .voice-status { color: #62d9ff; font-size: 14px; margin-bottom: 15px; }
+
+        .recognition-box, .assistant-response {
+            background: #26384f;
+            border: 1px solid #3a4d65;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .recognition-box { min-height: 90px; }
+        .recognition-box p {
+            color: #aabbd0;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .recognition-box h3 {
+            color: #63e6a5;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .voice-message { color: #aabbd0; font-size: 14px; line-height: 1.5; }
+
+        .assistant-response label {
+            color: #63e6a5;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .assistant-response input {
+            margin-right: 8px;
+            accent-color: #16c784;
+        }
+
+        #assistantResponse {
+            color: #d4e2f1;
+            font-size: 14px;
+            margin-top: 12px;
+            line-height: 1.6;
+            min-height: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8498b1;
+            font-size: 13px;
+            padding: 15px;
+        }
+
+        /* ==================================
+           PHASE 5 - FUTURISTIC VISUALIZATION
+           ================================== */
+
+        .house-visual {
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            border: 1px solid rgba(103, 232, 249, 0.3);
+            border-radius: 14px;
+            background:
+                radial-gradient(circle at center, rgba(14, 116, 144, 0.2), transparent 60%),
+                #0b1728;
+        }
+
+        .house-visual::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                120deg,
+                transparent 35%,
+                rgba(103, 232, 249, 0.04) 50%,
+                transparent 65%
+            );
+        }
+
+        .house-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .house-room {
+            min-height: 125px;
+            padding: 16px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            text-align: center;
+            border: 1px solid #294967;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #142b43, #0e1c30);
+            transition: 0.3s ease;
+        }
+
+        .room-icon { font-size: 29px; transition: 0.3s ease; }
+        .room-name { font-size: 13px; color: #d9f3ff; font-weight: bold; }
+        .room-state { color: #91a9c2; font-size: 11px; letter-spacing: 1px; }
+
+        .house-room.active {
+            border-color: #45e6c0;
+            box-shadow:
+                0 0 12px rgba(69, 230, 192, 0.2),
+                inset 0 0 15px rgba(69, 230, 192, 0.08);
+        }
+
+        .house-room.light-active .room-icon {
+            filter: drop-shadow(0 0 12px #ffe58a);
+            animation: lightPulse 1.8s infinite alternate;
+        }
+
+        .house-room.fan-active .room-icon {
+            animation: fanSpin 1s linear infinite;
+        }
+
+        .house-room.door-active .room-icon {
+            filter: drop-shadow(0 0 10px #67e8f9);
+        }
+
+        .house-room.security-active {
+            border-color: #63e6a5;
+            box-shadow: 0 0 15px rgba(99, 230, 165, 0.25);
+        }
+
+        .house-room.security-active .room-icon {
+            filter: drop-shadow(0 0 10px #63e6a5);
+        }
+
+        @keyframes lightPulse {
+            from { opacity: 0.65; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fanSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================================
+           PHASE 6 - SMART SCENE DESIGN
+           ================================== */
+
+        .scene-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .scene-card {
+            background: linear-gradient(145deg, #1b304b, #102036);
+            border: 1px solid rgba(103, 232, 249, 0.2);
+            border-radius: 13px;
+            padding: 20px;
+            transition: 0.3s ease;
+        }
+
+        .scene-card:hover {
+            border-color: #67e8f9;
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .scene-icon { font-size: 32px; margin-bottom: 12px; }
+        .scene-card h3 { color: #8be9ff; margin-bottom: 9px; }
+        .scene-card p {
+            color: #aabbd0;
+            font-size: 13px;
+            line-height: 1.5;
+            min-height: 40px;
+            margin-bottom: 15px;
+        }
+
+        .scene-card button { width: 100%; }
+
+        @media (max-width: 750px) {
+            .device-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-grid, .scene-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .house-grid { grid-template-columns: repeat(2, 1fr); }
+            .house-room { min-height: 110px; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .device-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 22px; }
+            .panel { padding: 15px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .house-room,
+            .room-icon,
+            .device-card,
+            .scene-card {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="header">
+        <div>
+            <h1>🏠 SMART HOME</h1>
+            <p>Smart Home Control Dashboard</p>
+        </div>
+        <div class="system-status">● SYSTEM ONLINE</div>
+    </header>
+
+    <!-- VOICE CONTROL -->
+    <section class="panel">
+        <h2 class="section-title">🎙️ Voice Control</h2>
+        <p class="voice-description">Choose a language, start listening, and speak a device command.</p>
+
+        <div class="voice-controls">
+            <label for="voiceLanguage">VOICE LANGUAGE:</label>
+            <select id="voiceLanguage">
+                <option value="en-US">English</option>
+                <option value="ml-IN">Malayalam</option>
+            </select>
+
+            <button id="startVoiceButton" class="on-button" onclick="startVoiceRecognition()">
+                🎙️ START LISTENING
+            </button>
+            <button id="stopVoiceButton" class="danger-button" onclick="stopVoiceRecognition()" disabled>
+                STOP
+            </button>
+        </div>
+
+        <p id="voiceStatus" class="voice-status" aria-live="polite">● Microphone is ready.</p>
+
+        <div class="recognition-box">
+            <p>RECOGNISED COMMAND</p>
+            <h3 id="recognizedText">Waiting for your voice...</h3>
+        </div>
+
+        <p id="voiceMessage" class="voice-message" aria-live="polite">
+            Press Start Listening to begin.
+        </p>
+
+        <div class="assistant-response">
+            <label>
+                <input type="checkbox" id="voiceFeedback" checked>
+                Enable Voice Assistant Response
+            </label>
+            <p id="assistantResponse" aria-live="polite">
+                Assistant response will appear here.
+            </p>
+        </div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="panel">
+        <h2 class="section-title">📊 Home Overview</h2>
+        <div class="overview-grid">
+            <div class="overview-card">
+                <p>Total Devices</p>
+                <h2 id="totalDevices">6</h2>
+            </div>
+            <div class="overview-card">
+                <p>Devices ON / Active</p>
+                <h2 id="activeDevices">0</h2>
+            </div>
+            <div class="overview-card">
+                <p>Devices OFF / Inactive</p>
+                <h2 id="inactiveDevices">6</h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHASE 5 - FUTURISTIC HOUSE VISUALIZATION -->
+    <section class="panel">
+        <h2 class="section-title">🏡 Live Smart Home Visualization</h2>
+        <p class="voice-description">Watch your simulated home devices respond to your commands.</p>
+
+        <div class="house-visual">
+            <div class="house-grid">
+                <div class="house-room" id="visualLiving">
+                    <div class="room-icon">💡</div>
+                    <div class="room-name">Living Room</div>
+                    <div class="room-state">LIGHT OFF</div>
+                </div>
+
+                <div class="house-room" id="visualBedroom">
+                    <div class="room-icon">💡</div>
+                    <div class="room-name">Bedroom</div>
+                    <div class="room-state">LIGHT OFF</div>
+                </div>
+
+                <div class="house-room" id="visualKitchen">
+                    <div class="room-icon">💡</div>
+                    <div class="room-name">Kitchen</div>
+                    <div class="room-state">LIGHT OFF</div>
+                </div>
+
+                <div class="house-room" id="visualFan">
+                    <div class="room-icon">🌀</div>
+                    <div class="room-name">Living Room Fan</div>
+                    <div class="room-state">FAN OFF</div>
+                </div>
+
+                <div class="house-room" id="visualDoor">
+                    <div class="room-icon">🚪</div>
+                    <div class="room-name">Main Door</div>
+                    <div class="room-state">CLOSED</div>
+                </div>
+
+                <div class="house-room" id="visualSecurity">
+                    <div class="room-icon">🔒</div>
+                    <div class="room-name">Security System</div>
+                    <div class="room-state">INACTIVE</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEVICE CONTROL -->
+    <section class="panel">
+        <h2 class="section-title">🎛️ Device Control</h2>
+        <div class="device-grid">
+            <div class="device-card">
+                <div class="device-icon">💡</div>
+                <h3>Living Room Light</h3>
+                <p class="device-status" id="livingStatus">OFF</p>
+                <div class="button-group">
+                    <button class="on-button" onclick="setDevice('living', true)">TURN ON</button>
+                    <button class="off-button" onclick="setDevice('living', false)">TURN OFF</button>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-icon">💡</div>
+                <h3>Bedroom Light</h3>
+                <p class="device-status" id="bedroomStatus">OFF</p>
+                <div class="button-group">
+                    <button class="on-button" onclick="setDevice('bedroom', true)">TURN ON</button>
+                    <button class="off-button" onclick="setDevice('bedroom', false)">TURN OFF</button>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-icon">💡</div>
+                <h3>Kitchen Light</h3>
+                <p class="device-status" id="kitchenStatus">OFF</p>
+                <div class="button-group">
+                    <button class="on-button" onclick="setDevice('kitchen', true)">TURN ON</button>
+                    <button class="off-button" onclick="setDevice('kitchen', false)">TURN OFF</button>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-icon">🌀</div>
+                <h3>Living Room Fan</h3>
+                <p class="device-status" id="fanStatus">OFF</p>
+                <div class="button-group">
+                    <button class="on-button" onclick="setDevice('fan', true)">START</button>
+                    <button class="off-button" onclick="setDevice('fan', false)">STOP</button>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-icon">🚪</div>
+                <h3>Main Door</h3>
+                <p class="device-status" id="doorStatus">CLOSED</p>
+                <div class="button-group">
+                    <button class="on-button" onclick="setDevice('door', true)">OPEN</button>
+                    <button class="off-button" onclick="setDevice('door', false)">CLOSE</button>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-icon">🔒</div>
+                <h3>Security Mode</h3>
+                <p class="device-status" id="securityStatus">INACTIVE</p>
+                <div class="button-group">
+                    <button class="on-button" onclick="setDevice('security', true)">ACTIVATE</button>
+                    <button class="off-button" onclick="setDevice('security', false)">DEACTIVATE</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHASE 6 - SMART AUTOMATION -->
+    <section class="panel">
+        <h2 class="section-title">⚡ Smart Automation</h2>
+        <p class="voice-description">Control multiple home devices with one smart scene.</p>
+
+        <div class="scene-grid">
+            <div class="scene-card">
+                <div class="scene-icon">🏠</div>
+                <h3>Home Mode</h3>
+                <p>Activate your home environment.</p>
+                <button class="on-button" onclick="activateScene('home')">ACTIVATE HOME</button>
+            </div>
+
+            <div class="scene-card">
+                <div class="scene-icon">🌙</div>
+                <h3>Night Mode</h3>
+                <p>Prepare your home for nighttime.</p>
+                <button class="on-button" onclick="activateScene('night')">ACTIVATE NIGHT</button>
+            </div>
+
+            <div class="scene-card">
+                <div class="scene-icon">🛡️</div>
+                <h3>Away Mode</h3>
+                <p>Set your simulated home to away mode.</p>
+                <button class="danger-button" onclick="activateScene('away')">ACTIVATE AWAY</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACTIVITY HISTORY -->
+    <section class="panel">
+        <div class="log-header">
+            <h2 class="section-title">📋 Activity History</h2>
+            <button class="danger-button" onclick="clearLog()">CLEAR HISTORY</button>
+        </div>
+        <ul class="log-list" id="activityLog">
+            <li class="empty-log">No activities yet. Start controlling your devices.</li>
+        </ul>
+    </section>
+
+    <footer class="footer">
+        AI Voice-Controlled Smart Home Project<br>
+        Phase 1–6: Dashboard, Voice Recognition, Assistant Response, Visualization &amp; Scenes
+    </footer>
+</div>
+
+<script>
+    // ==================================
+    // PHASE 1 - DEVICE DATA AND DASHBOARD
+    // ==================================
+
+    const devices = {
+        living: false,
+        bedroom: false,
+        kitchen: false,
+        fan: false,
+        door: false,
+        security: false
+    };
+
+    const deviceNames = {
+        living: "Living Room Light",
+        bedroom: "Bedroom Light",
+        kitchen: "Kitchen Light",
+        fan: "Living Room Fan",
+        door: "Main Door",
+        security: "Security Mode"
+    };
+
+    function setDevice(deviceName, newState) {
+        if (!(deviceName in devices)) return;
+
+        devices[deviceName] = newState;
+        updateDeviceDisplay(deviceName);
+        updateOverview();
+        addActivity(deviceName, newState);
+    }
+
+    function updateDeviceDisplay(deviceName) {
+        const statusElement = document.getElementById(deviceName + "Status");
+        const isActive = devices[deviceName];
+
+        if (deviceName === "door") {
+            statusElement.textContent = isActive ? "OPEN" : "CLOSED";
+        } else if (deviceName === "security") {
+            statusElement.textContent = isActive ? "ACTIVE" : "INACTIVE";
+        } else {
+            statusElement.textContent = isActive ? "ON" : "OFF";
+        }
+
+        statusElement.classList.toggle("on", isActive);
+
+        const visualIds = {
+            living: "visualLiving",
+            bedroom: "visualBedroom",
+            kitchen: "visualKitchen",
+            fan: "visualFan",
+            door: "visualDoor",
+            security: "visualSecurity"
+        };
+
+        const visual = document.getElementById(visualIds[deviceName]);
+        if (!visual) return;
+
+        visual.classList.remove(
+            "active",
+            "light-active",
+            "fan-active",
+            "door-active",
+            "security-active"
+        );
+
+        const stateText = visual.querySelector(".room-state");
+
+        if (deviceName === "door") {
+            stateText.textContent = isActive ? "OPEN" : "CLOSED";
+            if (isActive) visual.classList.add("active", "door-active");
+        } else if (deviceName === "security") {
+            stateText.textContent = isActive ? "SECURITY ACTIVE" : "INACTIVE";
+            if (isActive) visual.classList.add("active", "security-active");
+        } else if (deviceName === "fan") {
+            stateText.textContent = isActive ? "FAN RUNNING" : "FAN OFF";
+            if (isActive) visual.classList.add("active", "fan-active");
+        } else {
+            stateText.textContent = isActive ? "LIGHT ON" : "LIGHT OFF";
+            if (isActive) visual.classList.add("active", "light-active");
+        }
+    }
+
+    function updateOverview() {
+        const total = Object.keys(devices).length;
+        const active = Object.values(devices).filter(Boolean).length;
+        const inactive = total - active;
+
+        document.getElementById("totalDevices").textContent = total;
+        document.getElementById("activeDevices").textContent = active;
+        document.getElementById("inactiveDevices").textContent = inactive;
+    }
+
+    function addActivity(deviceName, newState) {
+        const log = document.getElementById("activityLog");
+        const emptyMessage = log.querySelector(".empty-log");
+        if (emptyMessage) emptyMessage.remove();
+
+        const item = document.createElement("li");
+        const device = deviceNames[deviceName];
+
+        let action;
+        if (deviceName === "door") {
+            action = newState ? "OPENED" : "CLOSED";
+        } else if (deviceName === "security") {
+            action = newState ? "ACTIVATED" : "DEACTIVATED";
+        } else {
+            action = newState ? "TURNED ON" : "TURNED OFF";
+        }
+
+        item.textContent = new Date().toLocaleTimeString() + " — " + device + " " + action;
+        log.prepend(item);
+    }
+
+    function clearLog() {
+        document.getElementById("activityLog").innerHTML =
+            '<li class="empty-log">Activity history cleared.</li>';
+    }
+
+    updateOverview();
+
+    // ==================================
+    // PHASE 2 - VOICE RECOGNITION
+    // ==================================
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+    let isListening = false;
+
+    // ==================================
+    // PHASE 4 - TEXT TO SPEECH RESPONSE
+    // ==================================
+
+    let pendingAssistantSpeech = null;
+
+    const malayalamDeviceNames = {
+        living: "സ്വീകരണമുറിയിലെ ലൈറ്റ്",
+        bedroom: "കിടപ്പുമുറിയിലെ ലൈറ്റ്",
+        kitchen: "അടുക്കളയിലെ ലൈറ്റ്",
+        fan: "ഫാൻ",
+        door: "പ്രധാന വാതിൽ",
+        security: "സുരക്ഷാ സംവിധാനം"
+    };
+
+    function showAssistantResponse(englishText, malayalamText) {
+        const language = document.getElementById("voiceLanguage").value;
+        const isMalayalam = language === "ml-IN";
+        const responseText = isMalayalam ? malayalamText : englishText;
+
+        document.getElementById("assistantResponse").textContent = responseText;
+
+        if (document.getElementById("voiceFeedback").checked) {
+            pendingAssistantSpeech = { text: responseText, language };
+        } else {
+            pendingAssistantSpeech = null;
+        }
+    }
+
+    function speakPendingAssistantResponse() {
+        if (!pendingAssistantSpeech) return;
+
+        if (!("speechSynthesis" in window)) {
+            document.getElementById("voiceMessage").textContent +=
+                " (Speech output is not supported in this browser.)";
+            pendingAssistantSpeech = null;
+            return;
+        }
+
+        const response = pendingAssistantSpeech;
+        pendingAssistantSpeech = null;
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(response.text);
+        speech.lang = response.language;
+        speech.rate = 0.95;
+        speech.pitch = 1;
+
+        const voices = window.speechSynthesis.getVoices();
+        const matchingVoice = voices.find(voice =>
+            voice.lang.toLowerCase() === response.language.toLowerCase()
+        );
+        if (matchingVoice) speech.voice = matchingVoice;
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    function startVoiceRecognition() {
+        if (!SpeechRecognition) {
+            document.getElementById("voiceStatus").textContent =
+                "Voice recognition is not supported in this browser.";
+            document.getElementById("voiceMessage").textContent =
+                "Please use a supported version of Google Chrome.";
+            showAssistantResponse(
+                "Voice recognition is not available in this browser.",
+                "ഈ ബ്രൗസറിൽ ശബ്ദം തിരിച്ചറിയാനുള്ള സൗകര്യം ലഭ്യമല്ല."
+            );
+            return;
+        }
+
+        if (isListening) return;
+
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        pendingAssistantSpeech = null;
+
+        recognition = new SpeechRecognition();
+        recognition.lang = document.getElementById("voiceLanguage").value;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        document.getElementById("voiceStatus").textContent = "🎙️ Listening... Speak now.";
+        document.getElementById("voiceMessage").textContent = "Waiting for your command.";
+        document.getElementById("recognizedText").textContent = "Listening...";
+        document.getElementById("startVoiceButton").disabled = true;
+        document.getElementById("stopVoiceButton").disabled = false;
+
+        recognition.onstart = function () {
+            isListening = true;
+            document.getElementById("voiceStatus").textContent = "● Microphone is listening.";
+        };
+
+        recognition.onresult = function (event) {
+            const command = event.results[0][0].transcript;
+            document.getElementById("recognizedText").textContent = command;
+            document.getElementById("voiceStatus").textContent = "● Command received.";
+            processVoiceCommand(command);
+        };
+
+        recognition.onerror = function (event) {
+            let errorMessage = "Voice recognition error.";
+            if (event.error === "not-allowed") errorMessage = "Microphone permission denied.";
+            else if (event.error === "no-speech") errorMessage = "No speech detected.";
+            else if (event.error === "network") errorMessage = "Network error.";
+            else if (event.error === "audio-capture") errorMessage = "Microphone not detected.";
+            else if (event.error === "language-not-supported") errorMessage = "Language not supported.";
+
+            document.getElementById("voiceMessage").textContent = errorMessage;
+            document.getElementById("voiceStatus").textContent = "● Recognition error.";
+            pendingAssistantSpeech = null;
+        };
+
+        recognition.onend = function () {
+            isListening = false;
+            document.getElementById("startVoiceButton").disabled = false;
+            document.getElementById("stopVoiceButton").disabled = true;
+            if (document.getElementById("voiceStatus").textContent.includes("listening")) {
+                document.getElementById("voiceStatus").textContent = "● Listening stopped.";
+            }
+            speakPendingAssistantResponse();
+        };
+
+        try {
+            recognition.start();
+        } catch (error) {
+            isListening = false;
+            document.getElementById("voiceStatus").textContent = "Could not start recognition.";
+            document.getElementById("startVoiceButton").disabled = false;
+            document.getElementById("stopVoiceButton").disabled = true;
+        }
+    }
+
+    function stopVoiceRecognition() {
+        if (recognition && isListening) {
+            recognition.stop();
+            document.getElementById("voiceStatus").textContent = "● Stopping microphone...";
+        }
+    }
+
+    // ==================================
+    // PHASE 3 - SMART COMMAND PROCESSING
+    // ==================================
+
+    function processVoiceCommand(command) {
+        const text = command.toLowerCase().trim();
+        const normalizedText = text.replace(/[.,!?;:]/g, " ");
+        const englishWords = normalizedText.split(/\s+/);
+
+        const englishTurnOn = ["on", "start", "activate", "open"].some(w => englishWords.includes(w));
+        const englishTurnOff = ["off", "stop", "deactivate", "close"].some(w => englishWords.includes(w));
+
+        const malayalamTurnOnWords = [
+            "ഓൺ", "തുടങ്ങുക", "തുടങ്ങൂ", "തുറക്കുക", "പ്രവർത്തിപ്പിക്കുക",
+            "തെളിയിക്കുക", "ഓൺ ചെയ്യുക", "ഓൺ ആക്കുക", "തെളിയിക്കൂ"
+        ];
+        const malayalamTurnOffWords = [
+            "ഓഫ്", "നിർത്തുക", "നിർത്തൂ", "അടയ്ക്കുക", "അണയ്ക്കുക",
+            "നിർജ്ജീവമാക്കുക", "ഓഫ് ചെയ്യുക", "ഓഫ് ആക്കുക"
+        ];
+
+        const containsMalayalamWord = (words) => words.some(w => normalizedText.includes(w));
+        const turnOn = englishTurnOn || containsMalayalamWord(malayalamTurnOnWords);
+        const turnOff = englishTurnOff || containsMalayalamWord(malayalamTurnOffWords);
+
+        let device = null;
+        if (normalizedText.includes("living") || normalizedText.includes("hall") || normalizedText.includes("സ്വീകരണമുറി")) {
+            device = "living";
+        } else if (normalizedText.includes("bedroom") || normalizedText.includes("കിടപ്പുമുറി")) {
+            device = "bedroom";
+        } else if (normalizedText.includes("kitchen") || normalizedText.includes("അടുക്കള")) {
+            device = "kitchen";
+        } else if (normalizedText.includes("fan") || normalizedText.includes("ഫാൻ")) {
+            device = "fan";
+        } else if (normalizedText.includes("door") || normalizedText.includes("വാതിൽ")) {
+            device = "door";
+        } else if (normalizedText.includes("security") || normalizedText.includes("സുരക്ഷ")) {
+            device = "security";
+        }
+
+        if (!device) {
+            const english = "Sorry, I could not identify that device.";
+            const malayalam = "ക്ഷമിക്കണം, ആ ഉപകരണം തിരിച്ചറിയാൻ കഴിഞ്ഞില്ല.";
+            document.getElementById("voiceMessage").textContent = english;
+            addUnknownActivity("Unknown device command: " + command);
+            showAssistantResponse(english, malayalam);
+            return;
+        }
+
+        if (turnOn && turnOff) {
+            const english = "You gave conflicting instructions. Please try again.";
+            const malayalam = "പരസ്പരവിരുദ്ധമായ നിർദ്ദേശങ്ങളാണ് ലഭിച്ചത്. വീണ്ടും ശ്രമിക്കുക.";
+            document.getElementById("voiceMessage").textContent = english;
+            addUnknownActivity("Conflicting command: " + command);
+            showAssistantResponse(english, malayalam);
+            return;
+        }
+
+        if (!turnOn && !turnOff) {
+            const english = "Please specify whether to turn the device ON or OFF.";
+            const malayalam = "ഉപകരണം ഓൺ ചെയ്യണോ ഓഫ് ചെയ്യണോ എന്ന് വ്യക്തമാക്കുക.";
+            document.getElementById("voiceMessage").textContent = english;
+            addUnknownActivity("Unknown action: " + command);
+            showAssistantResponse(english, malayalam);
+            return;
+        }
+
+        const newState = turnOn;
+        setDevice(device, newState);
+
+        const englishDeviceNames = {
+            living: "Living Room Light",
+            bedroom: "Bedroom Light",
+            kitchen: "Kitchen Light",
+            fan: "Fan",
+            door: "Main Door",
+            security: "Security Mode"
+        };
+
+        let englishAction, malayalamAction;
+        if (device === "door") {
+            englishAction = newState ? "OPEN" : "CLOSED";
+            malayalamAction = newState ? "തുറന്നിരിക്കുന്നു." : "അടച്ചിരിക്കുന്നു.";
+        } else if (device === "security") {
+            englishAction = newState ? "ACTIVE" : "INACTIVE";
+            malayalamAction = newState ? "സജീവമാക്കിയിരിക്കുന്നു." : "നിർജ്ജീവമാക്കിയിരിക്കുന്നു.";
+        } else {
+            englishAction = newState ? "ON" : "OFF";
+            malayalamAction = newState ? "ഓൺ ചെയ്തിരിക്കുന്നു." : "ഓഫ് ചെയ്തിരിക്കുന്നു.";
+        }
+
+        document.getElementById("voiceMessage").textContent =
+            englishDeviceNames[device] + " successfully set to " + englishAction + ".";
+        document.getElementById("voiceStatus").textContent = "● Command executed successfully.";
+
+        showAssistantResponse(
+            englishDeviceNames[device] + " is now " + englishAction + ".",
+            malayalamDeviceNames[device] + " " + malayalamAction
+        );
+    }
+
+    // ==================================
+    // PHASE 6 - SMART SCENES
+    // ==================================
+
+    function activateScene(sceneName) {
+       
+const scenes = {
+    home: {
+        states: {
+            living: true,
+            bedroom: true,
+            kitchen: true,
+            fan: true,
+            door: false,
+            security: false
+        },
+        en: "Home Mode activated.",
+        ml: "ഹോം മോഡ് സജീവമാക്കിയിരിക്കുന്നു."
+    },
+
+    night: {
+        states: {
+            living: false,
+            bedroom: true,
+            kitchen: false,
+            fan: true,
+            door: false,
+            security: true
+        },
+        en: "Night Mode activated.",
+        ml: "നൈറ്റ് മോഡ് സജീവമാക്കിയിരിക്കുന്നു."
+    },
+
+    away: {
+        states: {
+            living: false,
+            bedroom: false,
+            kitchen: false,
+            fan: false,
+            door: false,
+            security: true
+        },
+        en: "Away Mode activated.",
+        ml: "എവേ മോഡ് സജീവമാക്കിയിരിക്കുന്നു."
+    }
+};
+
+        const scene = scenes[sceneName];
+        if (!scene) return;
+
+        Object.entries(scene.states).forEach(([deviceName, state]) => {
+            devices[deviceName] = state;
+            updateDeviceDisplay(deviceName);
+        });
+
+        updateOverview();
+        addUnknownActivity("Scene activated: " + sceneName.toUpperCase());
+        document.getElementById("voiceMessage").textContent = scene.en;
+        showAssistantResponse(scene.en, scene.ml);
+        speakPendingAssistantResponse();
+    }
+
+    function addUnknownActivity(message) {
+        const log = document.getElementById("activityLog");
+        const emptyMessage = log.querySelector(".empty-log");
+        if (emptyMessage) emptyMessage.remove();
+
+        const item = document.createElement("li");
+        item.textContent = new Date().toLocaleTimeString() + " — " + message;
+        log.prepend(item);
+    }
+</script>
+</body>
+</html>
